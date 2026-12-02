@@ -494,6 +494,30 @@ describe("conflicts", () => {
     assert.equal(res.plan.questions[0].kind, "resolve-conflict");
   });
 
+  it("makes the in-conflict rejection name the next call, the path and both values", async () => {
+    const { sessionId } = await makeConflict();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Third Name Tours",
+      proposals: [P(NAME, "Third Name Tours", "Third Name Tours")],
+    });
+    assert.equal(res.rejected.length, 1);
+    const [rejection] = res.rejected;
+    assert.equal(rejection.path, NAME);
+    assert.equal(rejection.reason, "in-conflict");
+    assert.match(rejection.detail, /interview_resolve_conflict/);
+    assert.ok(rejection.detail.includes(`path "${NAME}"`), rejection.detail);
+    assert.match(rejection.detail, /"kept"/);
+    assert.match(rejection.detail, /"incoming"/);
+    assert.deepEqual(rejection.kept, KEPT);
+    assert.deepEqual(rejection.incoming, INCOMING);
+    // The rejected value itself is not echoed back.
+    assert.ok(!JSON.stringify(rejection).includes("Third Name Tours"));
+
+    // The call the detail names settles the conflict.
+    await iv.resolveConflict(sessionId, rejection.path, "incoming");
+    assert.equal((await iv.getStatus(sessionId)).counts.conflict, 0);
+  });
+
   for (const [choice, expected] of [
     ["kept", KEPT],
     ["incoming", INCOMING],
