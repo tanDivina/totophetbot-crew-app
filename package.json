@@ -1,0 +1,11 @@
+{
+  "name": "totophetbot-interviews",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tot op het Bot Interviews, a Kiro Crew app.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test 'test/*.test.mjs'"
+  }
+}

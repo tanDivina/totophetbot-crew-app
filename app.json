@@ -1,20 +1,50 @@
 {
   "name": "totophetbot-interviews",
   "version": "0.1.0",
-  "displayName": "Totophetbot Interviews",
-  "description": "A Kiro Crew app: Totophetbot Interviews",
+  "displayName": "Tot op het Bot Interviews",
+  "description": "Turns a JSON Schema into an interview that a Crew agent runs in chat, in the dashboard, Slack, WhatsApp or any channel Crew is connected to. The agent asks a few questions at a time and reads the answers, but it cannot write a value itself. Every value goes through checks in code: the field must exist in the schema, the value must be valid, the quote must really be in the person's reply, it must not contradict an earlier answer, and a vague answer stays unconfirmed until the person confirms it. Only the person can approve the final summary, on the Interviews page, and only an approved and unchanged summary can be exported as JSON or Markdown. Sessions are saved on this machine and can be resumed from any channel. Bundled schemas cover a tour operator listing, a hackathon submission and a Spanish farm field report, and you can add your own schema files.",
   "author": "dorienvandenabbeele",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.14.0",
   "iconPath": "assets/icon.png",
+  "tags": [
+    "interview",
+    "forms",
+    "json-schema",
+    "validation",
+    "onboarding",
+    "chat"
+  ],
+  "highlights": [
+    "Code checks every value: known field, valid value, a quote that really appears in the reply, no silent conflict, no vague answer taken as fact",
+    "Only the person approves, on the Interviews page, against the hash of the summary they are shown. The agent has no approve tool",
+    "Export to JSON or Markdown is refused until the summary is approved, and again if anything changes afterwards",
+    "Works in any channel Crew is connected to, and a session can be resumed from a different channel",
+    "Bring your own schema: drop a JSON Schema file in the data folder and it shows up in the list",
+    "Runs on the Crew agent's own Kiro model, so there is no API key to set up",
+    "Answers stay in a local data folder and are never written to logs"
+  ],
+  "useCases": [
+    "Onboard a tour operator into a clean listing by chatting in English or Spanish instead of filling in a long form.",
+    "Collect the facts for a hackathon submission one short round of questions at a time.",
+    "Take a field report from a farm in Spanish, checked field by field, and export it as Markdown.",
+    "Interview a customer or teammate with your own JSON Schema and get a record you can trust.",
+    "Let someone answer in several sittings, in different channels, and approve the summary once at the end."
+  ],
+  "configuration": [
+    "Needs Node.js 20 or later on the machine that runs Kiro Crew. There is nothing else to configure.",
+    "Start an interview by asking the interviewer agent in any chat or channel, then approve the summary on the Interviews page.",
+    "To add your own schema, put a JSON Schema file with x-interview hints in the schemas folder of the app's data folder."
+  ],
   "agents": [
-    "agents/sample-agent.json"
+    "agents/interviewer.json"
   ],
   "skills": [
-    "skills/sample-skill"
+    "skills/run-interview"
   ],
-  "tags": [],
   "backend": {
-    "entryPoint": "backend/server.py",
-    "port": "auto",
+    "entryPoint": "backend/server.mjs",
+    "type": "node",
     "healthCheck": "/health"
   },
   "ui": {
@@ -22,9 +52,20 @@
     "pages": [
       {
         "route": "/apps/totophetbot-interviews",
-        "label": "Totophetbot Interviews",
-        "icon": "Package"
+        "label": "Interviews",
+        "icon": "ClipboardCheck"
       }
+    ]
+  },
+  "permissions": {
+    "api": [
+      "/apps/totophetbot-interviews/api",
+      "/apps/totophetbot-interviews/api/*"
+    ]
+  },
+  "dependencies": {
+    "commands": [
+      "node"
     ]
   }
 }

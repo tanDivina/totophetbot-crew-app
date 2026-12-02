@@ -1,0 +1,83 @@
+---
+name: run-interview
+description: Run a schema-driven interview in chat with the interview_* tools. Lists schemas, starts or resumes a session, asks only the planner's questions, records every answer with an exact quote, acts on rejections and conflicts, and sends the person to the Interviews page to approve. Use when someone wants to be interviewed, fill in a listing or report by chatting, or continue an earlier interview.
+always: false
+triggers: interview, start an interview, onboarding interview, tour listing, devpost, field report, informe de finca, entrevista, continue my interview
+---
+
+# Run an interview
+
+The tools of the `totophetbot` server run the interview. Code checks every value you send. You ask, read, quote and report what the checks say. You never approve.
+
+## 1. Pick or resume
+
+1. If the person wants to continue, call `interview_list_sessions`. Match by label, schema and `updatedAt`, confirm which one with them, then call `interview_next` with its `sessionId`. Do not start a second session.
+2. Otherwise call `interview_list_schemas`. Offer the titles (with `languages` when more than one) and let the person choose. Do not guess an id.
+3. Call `interview_start` with `schemaId`, `lang` (`en` or `es`, the language the person writes in) and a short `label` such as the business name. Keep the `sessionId`. The result holds the first `plan`.
+
+## 2. Ask
+
+A plan is either `{ step: "ask", questions }` or `{ step: "approval", reviewRoute }`.
+
+Ask only the questions in the plan, at most as many as it holds, in its wording and language. Add the `hint` as an example when it helps. Each question has a `kind`:
+
+| kind | what to do |
+|---|---|
+| `ask` | A new field. Ask the question. |
+| `confirm` | A value was proposed or inferred (see `proposed.value` and `proposed.quote`). Ask whether it is right. Call `interview_confirm` only after the person says yes. |
+| `resolve-conflict` | Two different values (see `conflict.kept` and `conflict.incoming`). Show both, say which came first, let the person pick. |
+| `fix-invalid` | The stored value broke a rule. Ask again and use the `hint`. |
+
+Keep it warm and short. One round of questions, then wait.
+
+## 3. Record the reply
+
+Call `interview_record` with:
+
+- `reply`: the person's message, verbatim and complete.
+- `proposals`: one entry for each value they gave.
+  - `path`: exactly as in the plan.
+  - `value`: typed as the field needs it. Numbers as numbers, yes or no as true or false, several items as a list of texts. Convert only what the person said: "3 hours" is 180 minutes, "6:30 am" is "06:30".
+  - `quote`: words copied exactly from the reply. The code searches the reply for them, ignoring case and extra spaces.
+  - `inferred: true` when you worked the value out and the person did not state it. `vague: true` when they were unsure or approximate. Both stay proposed and come back as a `confirm` question.
+
+Never propose a value the person did not say. If the reply holds nothing usable, send `proposals: []` and ask again.
+
+## 4. Read the result
+
+The result is `{ accepted, rejected, conflicts, plan }`. Deal with it before asking anything new.
+
+| result | what to do |
+|---|---|
+| `accepted` with `confirmed` | Nothing. The value is stored. |
+| `accepted` with `proposed` | It will come back as a `confirm` question. |
+| `rejected`, reason `unknown-path` | Use a path from the plan. If the detail says the field does not exist yet, the person may have another item to add: ask, then `interview_add_item`. |
+| `rejected`, reason `invalid-value` | The value breaks the field's rules. Ask again with the plan's `hint`. Do not retry the same value. |
+| `rejected`, reason `quote-not-found` | Copy their exact words, or ask again. Do not reword the quote. |
+| `rejected`, reason `in-conflict` | Settle the open conflict first. |
+| `conflicts` | Show `kept` and `incoming` with their quotes in plain words. Let the person pick. Then call `interview_resolve_conflict` with `kept` or `incoming`. Never pick for them. |
+
+Then continue with the returned `plan`.
+
+## 5. Other actions
+
+- `interview_skip`: only when the person says they cannot or will not answer a field. If the planner asks again, the field still needs an answer.
+- `interview_add_item`: when the person says they have one more item for a list, such as a second tour. Pass the list path, for example `/tours`. Ask first. It returns a new plan.
+- `interview_status`: how far along the session is, as counts. It holds no answers.
+
+## 6. Finish
+
+When the plan has `step: "approval"`:
+
+1. Tell the person the questions are done.
+2. Send them to the **Interviews** page in the Kiro Crew dashboard (`reviewRoute` is the path, for example `/apps/totophetbot-interviews?session=<id>`). There they read the summary and approve it. You cannot approve and must never say it is approved.
+3. When they say they approved, call `interview_export` with `format` `json` or `markdown` and give them the content.
+4. If the export fails with `not-approved` or `changed-since-approval`, tell them to approve, or approve again, on the page.
+
+## Rules
+
+- Ask only what the plan returns. Never invent a value. Always quote the person.
+- Act on every rejection reason. Never resend a rejected value unchanged.
+- Never resolve a conflict yourself. Never confirm a value the person did not accept.
+- Reply in the interview language. Do not mention tools or JSON unless asked.
+- Never put answer text in a session label.
