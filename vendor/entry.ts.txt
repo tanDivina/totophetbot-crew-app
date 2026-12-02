@@ -1,0 +1,9 @@
+// Provider-free entry of the Tot op het Bot skeleton, for the Crew app.
+// In Kiro Crew the interviewing agent itself reads the answers; the skeleton only checks them.
+export * from "../../totophetbot/skeleton/src/schema/index.js";
+export * from "../../totophetbot/skeleton/src/session/index.js";
+export * from "../../totophetbot/skeleton/src/planner/index.js";
+export * from "../../totophetbot/skeleton/src/extract/checks.js";
+export * from "../../totophetbot/skeleton/src/extract/types.js";
+export * from "../../totophetbot/skeleton/src/summary/index.js";
+export * from "../../totophetbot/skeleton/src/export/index.js";

@@ -1,0 +1,30 @@
+{
+  "name": "totophetbot-interviews",
+  "version": "0.1.0",
+  "displayName": "Totophetbot Interviews",
+  "description": "A Kiro Crew app: Totophetbot Interviews",
+  "author": "dorienvandenabbeele",
+  "iconPath": "assets/icon.png",
+  "agents": [
+    "agents/sample-agent.json"
+  ],
+  "skills": [
+    "skills/sample-skill"
+  ],
+  "tags": [],
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health"
+  },
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/totophetbot-interviews",
+        "label": "Totophetbot Interviews",
+        "icon": "Package"
+      }
+    ]
+  }
+}
