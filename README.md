@@ -4,6 +4,8 @@ A Kiro Crew app that turns a JSON Schema into an interview. A Crew agent runs it
 
 The engine is the [Tot op het Bot](https://github.com/tanDivina/totophetbot) skeleton (MIT), vendored in `vendor/`.
 
+Features write-up for the Best Kiro Crew App prize: [docs/FEATURES.md](docs/FEATURES.md).
+
 ## Why it exists
 
 A chat model that fills in a form will sometimes invent a value, mishear a number, or settle a contradiction on its own. This app does not trust it to do any of that. The agent asks and reads. It cannot write a value itself. Every value goes through MCP tools, where the skeleton checks it in code, and the person alone signs off on the result.
