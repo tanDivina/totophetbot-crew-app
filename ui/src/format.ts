@@ -58,14 +58,17 @@ export function conflictSide(side: unknown): { value: unknown; quote?: string } 
   return { value: side }
 }
 
-function locale(): string | undefined {
-  return typeof navigator !== 'undefined' ? navigator.language : undefined
-}
+/**
+ * Locale for every Intl call on the page. All page copy is English, so dates, relative times and language
+ * names are English too, whatever the browser language is. If a locale choice is ever added, it has to
+ * switch the copy as well, not only this constant.
+ */
+export const UI_LOCALE = 'en'
 
 export function absoluteTime(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  return new Intl.DateTimeFormat(UI_LOCALE, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
 export function relativeTime(iso: string, now: number = Date.now()): string {
@@ -73,7 +76,7 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
   if (Number.isNaN(date.getTime())) return ''
   const seconds = Math.round((date.getTime() - now) / 1000)
   const abs = Math.abs(seconds)
-  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(UI_LOCALE, { numeric: 'auto' })
   if (abs < 45) return rtf.format(0, 'second')
   if (abs < 45 * 60) return rtf.format(Math.round(seconds / 60), 'minute')
   if (abs < 22 * 3600) return rtf.format(Math.round(seconds / 3600), 'hour')
@@ -81,11 +84,18 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
   return absoluteTime(iso)
 }
 
+/** Names for the languages the bundled schemas use, so the common case never depends on Intl.DisplayNames. */
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English', es: 'Spanish' }
+
+/** An English name for a language code such as 'en' or 'es'. Unknown or malformed codes come back upper-cased. */
 export function languageName(code: string): string {
+  const trimmed = code.trim()
+  const known = LANGUAGE_NAMES[trimmed.toLowerCase()]
+  if (known) return known
   try {
-    return new Intl.DisplayNames(locale(), { type: 'language' }).of(code) ?? code.toUpperCase()
+    return new Intl.DisplayNames(UI_LOCALE, { type: 'language' }).of(trimmed) ?? trimmed.toUpperCase()
   } catch {
-    return code.toUpperCase()
+    return trimmed.toUpperCase()
   }
 }
 

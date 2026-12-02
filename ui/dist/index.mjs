@@ -1,12 +1,12 @@
 import { jsx as t, jsxs as r, Fragment as v } from "react/jsx-runtime";
-import { useState as m, useId as me, useMemo as P, useRef as x, useEffect as I, useCallback as M } from "react";
+import { useState as m, useId as me, useMemo as _, useRef as x, useEffect as E, useCallback as M } from "react";
 import { useAppApi as fe, useAppInfo as ge, useNotify as ve, useTheme as ye } from "@kirocrew/app-sdk";
 import { Card as ee, CardTitle as te, PageHeader as xe } from "@kirocrew/app-sdk/ui";
 const we = /^[a-z0-9-]{8,64}$/;
 function ke(e) {
   return typeof e == "string" && we.test(e);
 }
-const $ = ["confirmed", "proposed", "conflict", "skipped", "empty"], B = {
+const $ = ["confirmed", "proposed", "conflict", "skipped", "empty"], P = {
   confirmed: "Confirmed",
   proposed: "Proposed",
   conflict: "Conflict",
@@ -25,12 +25,12 @@ function ne(e) {
 function Se(e) {
   return $.reduce((n, a) => n + (e[a] ?? 0), 0);
 }
-function T(e) {
+function A(e) {
   if (e == null) return "";
   let n;
-  return typeof e == "string" ? n = e : typeof e == "boolean" ? n = e ? "Yes" : "No" : typeof e == "number" || typeof e == "bigint" ? n = String(e) : Array.isArray(e) && e.every((a) => a === null || typeof a != "object") ? n = e.map((a) => T(a)).join(", ") : n = JSON.stringify(e), n.length > 2e3 ? `${n.slice(0, 2e3)}...` : n;
+  return typeof e == "string" ? n = e : typeof e == "boolean" ? n = e ? "Yes" : "No" : typeof e == "number" || typeof e == "bigint" ? n = String(e) : Array.isArray(e) && e.every((a) => a === null || typeof a != "object") ? n = e.map((a) => A(a)).join(", ") : n = JSON.stringify(e), n.length > 2e3 ? `${n.slice(0, 2e3)}...` : n;
 }
-function _(e) {
+function U(e) {
   var n;
   if (e !== null && typeof e == "object" && !Array.isArray(e) && "value" in e) {
     const a = e, i = typeof a.quote == "string" ? a.quote : typeof ((n = a.source) == null ? void 0 : n.quote) == "string" ? a.source.quote : void 0;
@@ -38,45 +38,46 @@ function _(e) {
   }
   return { value: e };
 }
-function U() {
-  return typeof navigator < "u" ? navigator.language : void 0;
-}
+const B = "en";
 function R(e) {
   const n = new Date(e);
-  return Number.isNaN(n.getTime()) ? "" : new Intl.DateTimeFormat(U(), { dateStyle: "medium", timeStyle: "short" }).format(n);
+  return Number.isNaN(n.getTime()) ? "" : new Intl.DateTimeFormat(B, { dateStyle: "medium", timeStyle: "short" }).format(n);
 }
 function re(e, n = Date.now()) {
   const a = new Date(e);
   if (Number.isNaN(a.getTime())) return "";
-  const i = Math.round((a.getTime() - n) / 1e3), o = Math.abs(i), s = new Intl.RelativeTimeFormat(U(), { numeric: "auto" });
+  const i = Math.round((a.getTime() - n) / 1e3), o = Math.abs(i), s = new Intl.RelativeTimeFormat(B, { numeric: "auto" });
   return o < 45 ? s.format(0, "second") : o < 45 * 60 ? s.format(Math.round(i / 60), "minute") : o < 22 * 3600 ? s.format(Math.round(i / 3600), "hour") : o < 6 * 86400 ? s.format(Math.round(i / 86400), "day") : R(e);
 }
+const Ae = { en: "English", es: "Spanish" };
 function F(e) {
+  const n = e.trim(), a = Ae[n.toLowerCase()];
+  if (a) return a;
   try {
-    return new Intl.DisplayNames(U(), { type: "language" }).of(e) ?? e.toUpperCase();
+    return new Intl.DisplayNames(B, { type: "language" }).of(n) ?? n.toUpperCase();
   } catch {
-    return e.toUpperCase();
+    return n.toUpperCase();
   }
 }
 function Te(e) {
   return e.replace(/(.{8})/g, "$1 ").trim();
 }
-function Ae(e, n, a) {
+function Ee(e, n, a) {
   return `${e} ${e === 1 ? n : a}`;
 }
 function ae(e) {
-  const n = $.filter((a) => (e[a] ?? 0) > 0).map((a) => `${e[a]} ${B[a].toLowerCase()}`);
+  const n = $.filter((a) => (e[a] ?? 0) > 0).map((a) => `${e[a]} ${P[a].toLowerCase()}`);
   return n.length > 0 ? n.join(", ") : "No fields";
 }
 function Ie(e, n) {
   const a = e.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^\.+/, "");
   return a.length > 0 ? a.slice(0, 120) : n;
 }
-function Ee(e, n, a) {
+function Ce(e, n, a) {
   const i = URL.createObjectURL(new Blob([n], { type: `${a};charset=utf-8` })), o = document.createElement("a");
   o.href = i, o.download = e, o.rel = "noopener", document.body.appendChild(o), o.click(), o.remove(), setTimeout(() => URL.revokeObjectURL(i), 1e4);
 }
-const Ce = {
+const Le = {
   check: /* @__PURE__ */ t("path", { d: "M3.5 8.5l3 3 6-7" }),
   clock: /* @__PURE__ */ r(v, { children: [
     /* @__PURE__ */ t("circle", { cx: "8", cy: "8", r: "6" }),
@@ -119,21 +120,21 @@ function d({ name: e, size: n = 16 }) {
       strokeLinejoin: "round",
       "aria-hidden": "true",
       focusable: "false",
-      children: Ce[e]
+      children: Le[e]
     }
   );
 }
-const ze = {
+const Me = {
   confirmed: "check",
   proposed: "clock",
   conflict: "alert",
   skipped: "minus",
   empty: "circle"
 };
-function Me({ status: e }) {
+function ze({ status: e }) {
   return /* @__PURE__ */ r("span", { className: "tb-badge", "data-kind": e, title: Ne[e], children: [
-    /* @__PURE__ */ t(d, { name: ze[e], size: 13 }),
-    B[e]
+    /* @__PURE__ */ t(d, { name: Me[e], size: 13 }),
+    P[e]
   ] });
 }
 function oe({ step: e }) {
@@ -153,14 +154,14 @@ function ie({ counts: e }) {
   return /* @__PURE__ */ t("div", { className: "tb-bar", role: "img", "aria-label": a, title: a, children: n > 0 && $.filter((i) => e[i] > 0).map((i) => /* @__PURE__ */ t("span", { "data-kind": i, style: { flexGrow: e[i], flexBasis: 0 } }, i)) });
 }
 function Z({ label: e, side: n }) {
-  const { value: a, quote: i } = _(n);
+  const { value: a, quote: i } = U(n);
   return /* @__PURE__ */ r("div", { className: "tb-version", children: [
     /* @__PURE__ */ t("div", { className: "tb-version-label", children: e }),
-    /* @__PURE__ */ t("div", { className: "tb-version-value", children: T(a) || "No value" }),
+    /* @__PURE__ */ t("div", { className: "tb-version-value", children: A(a) || "No value" }),
     i ? /* @__PURE__ */ t("div", { className: "tb-version-quote", children: `“${i}”` }) : null
   ] });
 }
-function Le({ fields: e }) {
+function $e({ fields: e }) {
   return e.length === 0 ? null : /* @__PURE__ */ r("section", { className: "tb-conflicts", "aria-label": "Open conflicts", children: [
     /* @__PURE__ */ r("div", { className: "tb-banner", "data-kind": "error", role: "status", children: [
       /* @__PURE__ */ t(d, { name: "alert" }),
@@ -184,7 +185,7 @@ function Le({ fields: e }) {
     })
   ] });
 }
-function $e(e) {
+function Re(e) {
   var a;
   const n = /* @__PURE__ */ new Map();
   for (const i of e) {
@@ -196,10 +197,10 @@ function $e(e) {
 function Q(e) {
   return e.status === "proposed" || e.status === "conflict";
 }
-function Re({ field: e }) {
+function je({ field: e }) {
   var a, i;
   if (e.status === "conflict") {
-    const o = T(_((a = e.conflict) == null ? void 0 : a.kept).value), s = T(_((i = e.conflict) == null ? void 0 : i.incoming).value);
+    const o = A(U((a = e.conflict) == null ? void 0 : a.kept).value), s = A(U((i = e.conflict) == null ? void 0 : i.incoming).value);
     return /* @__PURE__ */ r(v, { children: [
       /* @__PURE__ */ r("div", { children: [
         /* @__PURE__ */ t("span", { className: "tb-muted", children: "Kept: " }),
@@ -211,7 +212,7 @@ function Re({ field: e }) {
       ] })
     ] });
   }
-  const n = T(e.value);
+  const n = A(e.value);
   return e.status === "skipped" ? /* @__PURE__ */ t("span", { className: "tb-muted", children: "Skipped on purpose" }) : n ? /* @__PURE__ */ r(v, { children: [
     /* @__PURE__ */ t("div", { children: n }),
     e.assumption ? /* @__PURE__ */ r("div", { className: "tb-field-path", children: [
@@ -221,9 +222,9 @@ function Re({ field: e }) {
     e.invalid ? /* @__PURE__ */ t("div", { className: "tb-field-path", children: "This answer does not fit the rules of the form yet." }) : null
   ] }) : /* @__PURE__ */ t("span", { className: "tb-muted", children: "No answer yet" });
 }
-function je({ fields: e }) {
-  const [n, a] = m(!1), i = me(), o = P(() => e.filter(Q).length, [e]), s = P(
-    () => $e(n ? e.filter(Q) : e),
+function qe({ fields: e }) {
+  const [n, a] = m(!1), i = me(), o = _(() => e.filter(Q).length, [e]), s = _(
+    () => Re(n ? e.filter(Q) : e),
     [e, n]
   );
   return e.length === 0 ? /* @__PURE__ */ t("p", { className: "tb-note", children: "No fields yet." }) : /* @__PURE__ */ r("div", { children: [
@@ -258,15 +259,15 @@ function je({ fields: e }) {
             /* @__PURE__ */ t("div", { className: "tb-field-title", children: l.title || l.path }),
             l.title ? /* @__PURE__ */ t("div", { className: "tb-field-path tb-mono", children: l.path }) : null
           ] }),
-          /* @__PURE__ */ t("td", { children: /* @__PURE__ */ t(Me, { status: l.status }) }),
-          /* @__PURE__ */ t("td", { children: /* @__PURE__ */ t(Re, { field: l }) }),
+          /* @__PURE__ */ t("td", { children: /* @__PURE__ */ t(ze, { status: l.status }) }),
+          /* @__PURE__ */ t("td", { children: /* @__PURE__ */ t(je, { field: l }) }),
           /* @__PURE__ */ t("td", { children: l.quote ? /* @__PURE__ */ t("blockquote", { className: "tb-quote", children: `“${l.quote}”` }) : null })
         ] }, l.path))
       ] }, b.section))
     ] }) })
   ] });
 }
-function qe({ detail: e, step: n, approving: a, exporting: i, onApprove: o, onExport: s }) {
+function Oe({ detail: e, step: n, approving: a, exporting: i, onApprove: o, onExport: s }) {
   var y;
   const b = e.summary;
   if (n === "collecting" || !b) return null;
@@ -276,7 +277,7 @@ function qe({ detail: e, step: n, approving: a, exporting: i, onApprove: o, onEx
     l ? null : /* @__PURE__ */ t("p", { className: "tb-note", style: { marginBottom: 8 }, children: "Check every line. This is exactly what will be saved once you approve." }),
     b.rows.length === 0 ? /* @__PURE__ */ t("p", { className: "tb-note", children: "The summary has no rows." }) : /* @__PURE__ */ t("ul", { className: "tb-summary", children: b.rows.map((p) => /* @__PURE__ */ r("li", { children: [
       /* @__PURE__ */ t("span", { className: "tb-summary-label", children: p.label }),
-      /* @__PURE__ */ t("span", { className: "tb-summary-value", children: p.status === "skipped" ? /* @__PURE__ */ t("span", { className: "tb-muted", children: "Skipped on purpose" }) : T(p.value) })
+      /* @__PURE__ */ t("span", { className: "tb-summary-value", children: p.status === "skipped" ? /* @__PURE__ */ t("span", { className: "tb-muted", children: "Skipped on purpose" }) : A(p.value) })
     ] }, p.path)) }),
     /* @__PURE__ */ r("div", { className: "tb-hash", children: [
       /* @__PURE__ */ t("span", { className: "tb-muted", children: "Fingerprint of these answers (SHA-256)" }),
@@ -320,7 +321,7 @@ function qe({ detail: e, step: n, approving: a, exporting: i, onApprove: o, onEx
     ] })
   ] });
 }
-function Oe({
+function De({
   detail: e,
   schemaTitle: n,
   approving: a,
@@ -357,7 +358,7 @@ function Oe({
     /* @__PURE__ */ t(ie, { counts: e.counts }),
     /* @__PURE__ */ t("div", { className: "tb-counts", children: $.map((h) => /* @__PURE__ */ r("div", { className: "tb-count", "data-kind": h, "data-zero": e.counts[h] === 0, children: [
       /* @__PURE__ */ t("span", { className: "tb-count-num", children: e.counts[h] }),
-      /* @__PURE__ */ t("span", { children: B[h] })
+      /* @__PURE__ */ t("span", { children: P[h] })
     ] }, h)) }),
     o ? /* @__PURE__ */ r("div", { className: "tb-banner", "data-kind": "error", role: "alert", children: [
       /* @__PURE__ */ t(d, { name: "alert" }),
@@ -370,7 +371,7 @@ function Oe({
       /* @__PURE__ */ t(d, { name: "info" }),
       /* @__PURE__ */ t("div", { className: "tb-banner-body", children: /* @__PURE__ */ r("p", { children: [
         "The interviewer is still collecting answers",
-        w > 0 ? `, and ${Ae(w, "answer still needs", "answers still need")} your attention` : "",
+        w > 0 ? `, and ${Ee(w, "answer still needs", "answers still need")} your attention` : "",
         ". Keep chatting. When everything is settled, the summary to approve appears here."
       ] }) })
     ] }) : null,
@@ -381,9 +382,9 @@ function Oe({
         " Read the summary below. If it is right, approve it."
       ] }) })
     ] }) : null,
-    /* @__PURE__ */ t(Le, { fields: j }),
+    /* @__PURE__ */ t($e, { fields: j }),
     /* @__PURE__ */ t(
-      qe,
+      Oe,
       {
         detail: e,
         step: p,
@@ -395,11 +396,11 @@ function Oe({
     ),
     /* @__PURE__ */ r(ee, { children: [
       /* @__PURE__ */ t(te, { children: "All fields" }),
-      /* @__PURE__ */ t(je, { fields: e.fields })
+      /* @__PURE__ */ t(qe, { fields: e.fields })
     ] })
   ] });
 }
-function De({ sessions: e, schemaTitles: n, selectedId: a, onSelect: i }) {
+function _e({ sessions: e, schemaTitles: n, selectedId: a, onSelect: i }) {
   return /* @__PURE__ */ t("ul", { className: "tb-list", "aria-label": "Interviews", children: e.map((o) => {
     const s = n[o.schemaId] ?? o.schemaId;
     return /* @__PURE__ */ t("li", { children: /* @__PURE__ */ r(
@@ -429,7 +430,7 @@ function De({ sessions: e, schemaTitles: n, selectedId: a, onSelect: i }) {
     ) }, o.sessionId);
   }) });
 }
-const Pe = `
+const Ue = `
 .tb-root {
   --tb-border: rgba(120, 128, 140, 0.32);
   --tb-border-strong: rgba(120, 128, 140, 0.55);
@@ -605,7 +606,7 @@ const Pe = `
 .tb-empty ul { margin: 12px auto 0; padding: 0; list-style: none; display: inline-flex; flex-direction: column; gap: 4px; text-align: left; }
 .tb-section-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
 .tb-note { margin: 0; color: var(--tb-muted); }
-`, E = "/apps/totophetbot-interviews/api", _e = (e) => e.get(`${E}/sessions`).then((n) => n.sessions), Be = (e) => e.get(`${E}/schemas`).then((n) => n.schemas), Ue = (e, n) => e.get(`${E}/sessions/${n}`), Fe = (e, n, a) => e.post(`${E}/sessions/${n}/approve`, { hash: a }), He = (e, n, a) => e.get(`${E}/sessions/${n}/export?format=${a}`), Ye = {
+`, I = "/apps/totophetbot-interviews/api", Pe = (e) => e.get(`${I}/sessions`).then((n) => n.sessions), Be = (e) => e.get(`${I}/schemas`).then((n) => n.schemas), Fe = (e, n) => e.get(`${I}/sessions/${n}`), He = (e, n, a) => e.post(`${I}/sessions/${n}/approve`, { hash: a }), Ye = (e, n, a) => e.get(`${I}/sessions/${n}/export?format=${a}`), Ve = {
   unauthorized: "The app did not accept this request. Reload the page and try again.",
   "unknown-session": "That interview no longer exists.",
   "unknown-schema": "That interview type is not available.",
@@ -620,7 +621,7 @@ const Pe = `
   permission: "This page is not allowed to reach the app. Check the app permissions.",
   app_not_enabled: "The app is turned off. Enable it from the app library and reload."
 }, X = /^[a-z][a-z0-9_-]{0,40}$/;
-function L(e) {
+function z(e) {
   const n = typeof (e == null ? void 0 : e.status) == "number" ? e.status : 0, a = typeof (e == null ? void 0 : e.body) == "string" ? e.body : "";
   let i = "";
   if (a)
@@ -629,9 +630,9 @@ function L(e) {
       typeof o.error == "string" && X.test(o.error) ? i = o.error : typeof o.code == "string" && X.test(o.code) && (i = o.code);
     } catch {
     }
-  return i || (n === 403 ? i = "permission" : n > 0 ? i = `http-${n}` : i = "network"), { code: i, message: Ye[i] ?? `Something went wrong (${i}).` };
+  return i || (n === 403 ? i = "permission" : n > 0 ? i = `http-${n}` : i = "network"), { code: i, message: Ve[i] ?? `Something went wrong (${i}).` };
 }
-const Ve = 5e3;
+const Ge = 5e3;
 function Ke() {
   try {
     const e = new URLSearchParams(window.location.search).get("session");
@@ -643,37 +644,37 @@ function Ke() {
 function Je() {
   const e = fe(), n = ge(), a = ve(), [i, o] = m(null), [s, b] = m([]), [l, y] = m(null), [p, j] = m(Ke), [w, h] = m(null), [se, q] = m(null), [le, k] = m(null), [ce, H] = m(!1), [de, Y] = m(null), [be, V] = m(!1), N = x(e);
   N.current = e;
-  const K = x(a);
-  K.current = a;
+  const G = x(a);
+  G.current = a;
   const C = x(p);
   C.current = p;
-  const z = n.active !== !1, J = x(z);
-  J.current = z;
-  const W = x(0), O = x(0), S = x(!0);
-  I(() => (S.current = !0, () => {
+  const L = n.active !== !1, K = x(L);
+  K.current = L;
+  const J = x(0), O = x(0), S = x(!0);
+  E(() => (S.current = !0, () => {
     S.current = !1;
   }), []);
   const f = M(async (c = "now") => {
-    if (c === "poll" && (O.current > 0 || document.hidden || !J.current)) return;
-    const u = ++W.current, g = C.current;
+    if (c === "poll" && (O.current > 0 || document.hidden || !K.current)) return;
+    const u = ++J.current, g = C.current;
     O.current += 1, c === "now" && V(!0);
     try {
-      const [A, D] = await Promise.allSettled([
-        _e(N.current),
-        g ? Ue(N.current, g) : Promise.resolve(null)
+      const [T, D] = await Promise.allSettled([
+        Pe(N.current),
+        g ? Fe(N.current, g) : Promise.resolve(null)
       ]);
-      if (!S.current || u !== W.current) return;
-      if (A.status === "fulfilled" ? (o(A.value), y(null)) : y(L(A.reason)), D.status === "fulfilled")
+      if (!S.current || u !== J.current) return;
+      if (T.status === "fulfilled" ? (o(T.value), y(null)) : y(z(T.reason)), D.status === "fulfilled")
         h(D.value), q(null);
       else {
-        const G = L(D.reason);
-        q(G), G.code === "unknown-session" && h(null);
+        const W = z(D.reason);
+        q(W), W.code === "unknown-session" && h(null);
       }
     } finally {
       O.current -= 1, S.current && c === "now" && V(!1);
     }
   }, []);
-  I(() => {
+  E(() => {
     let c = !1;
     return Be(N.current).then((u) => {
       c || b(u);
@@ -681,18 +682,18 @@ function Je() {
     }), () => {
       c = !0;
     };
-  }, []), I(() => {
+  }, []), E(() => {
     f("now");
-  }, [f, p]), I(() => {
-    const c = window.setInterval(() => void f("poll"), Ve), u = () => {
+  }, [f, p]), E(() => {
+    const c = window.setInterval(() => void f("poll"), Ge), u = () => {
       document.hidden || f("poll");
     };
     return document.addEventListener("visibilitychange", u), window.addEventListener("focus", u), () => {
       window.clearInterval(c), document.removeEventListener("visibilitychange", u), window.removeEventListener("focus", u);
     };
-  }, [f]), I(() => {
-    z && f("poll");
-  }, [z, f]);
+  }, [f]), E(() => {
+    L && f("poll");
+  }, [L, f]);
   const pe = M((c) => {
     j(c), h(null), q(null), k(null);
   }, []), ue = M(
@@ -701,9 +702,9 @@ function Je() {
       if (u) {
         H(!0), k(null);
         try {
-          await Fe(N.current, u, c), K.current("Summary approved.", { type: "success" });
+          await He(N.current, u, c), G.current("Summary approved.", { type: "success" });
         } catch (g) {
-          k(L(g));
+          k(z(g));
         } finally {
           S.current && H(!1);
         }
@@ -716,14 +717,14 @@ function Je() {
     if (u) {
       Y(c), k(null);
       try {
-        const g = await He(N.current, u, c), A = c === "json" ? "json" : "md";
-        Ee(
-          Ie(g.filename, `interview.${A}`),
+        const g = await Ye(N.current, u, c), T = c === "json" ? "json" : "md";
+        Ce(
+          Ie(g.filename, `interview.${T}`),
           g.content,
           c === "json" ? "application/json" : "text/markdown"
         );
       } catch (g) {
-        k(L(g));
+        k(z(g));
       } finally {
         S.current && Y(null);
       }
@@ -747,8 +748,8 @@ function Je() {
     dismissActionError: () => k(null)
   };
 }
-function Xe() {
-  const e = ye(), n = Je(), a = P(
+function et() {
+  const e = ye(), n = Je(), a = _(
     () => Object.fromEntries(n.schemas.map((o) => [o.id, o.title])),
     [n.schemas]
   ), i = n.selectedId !== null;
@@ -761,7 +762,7 @@ function Xe() {
       }
     ),
     /* @__PURE__ */ r("div", { className: "px-6 pb-8 overflow-y-auto flex-1 min-h-0", children: [
-      /* @__PURE__ */ t("style", { children: Pe }),
+      /* @__PURE__ */ t("style", { children: Ue }),
       /* @__PURE__ */ r("div", { className: "tb-root", "data-mode": e.mode === "dark" ? "dark" : "light", children: [
         n.listError ? /* @__PURE__ */ r("div", { className: "tb-banner", "data-kind": "error", role: "alert", style: { marginBottom: 14 }, children: [
           /* @__PURE__ */ t(d, { name: "alert" }),
@@ -791,7 +792,7 @@ function Xe() {
                 ] }) : null
               ] }, o.id)) }) : null
             ] }) : /* @__PURE__ */ t(
-              De,
+              _e,
               {
                 sessions: n.sessions,
                 schemaTitles: a,
@@ -801,7 +802,7 @@ function Xe() {
             )
           ] }),
           /* @__PURE__ */ t("div", { className: "tb-col tb-detail-col", children: n.detail ? /* @__PURE__ */ t(
-            Oe,
+            De,
             {
               detail: n.detail,
               schemaTitle: a[n.detail.schemaId] ?? n.detail.schemaId,
@@ -832,5 +833,5 @@ function Xe() {
   ] });
 }
 export {
-  Xe as default
+  et as default
 };

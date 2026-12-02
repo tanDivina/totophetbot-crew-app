@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
-  <title id="title">Tot op het Bot Interviews</title>
-  <rect width="512" height="512" rx="112" fill="#12343b"/>
-  <rect x="96" y="116" width="320" height="224" rx="64" fill="#f4efe6"/>
-  <path d="M164 332 H252 L164 420 Z" fill="#f4efe6"/>
-  <path d="M184 228 L232 276 L332 176" fill="none" stroke="#12343b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="386" cy="404" r="28" fill="#e9a23b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#1d57c7"/>
+  <rect x="96" y="104" width="320" height="224" rx="64" fill="#ffffff"/>
+  <path d="M164 320 H252 L164 408 Z" fill="#ffffff"/>
+  <path d="M184 216 L232 264 L332 164" fill="none" stroke="#1d57c7" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
