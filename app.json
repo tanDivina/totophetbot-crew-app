@@ -67,5 +67,10 @@
     "commands": [
       "node"
     ]
-  }
+  },
+  "screenshots": [
+    "assets/screenshot-main.png"
+  ],
+  "heroImage": "assets/screenshot-main.png",
+  "heroImageDetail": "assets/screenshot-main.png"
 }
