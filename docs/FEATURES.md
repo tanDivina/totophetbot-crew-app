@@ -43,7 +43,7 @@ A rejection comes back with a reason code and a short detail. The agent has to a
 | `unknown-path` | The path is not a field of this schema. Also returned when the field does not exist yet, for example a tour nobody has added. |
 | `invalid-value` | The value breaks the field's rules. The detail lists the failed rule keywords, never the value. |
 | `quote-not-found` | The quote is not in the reply. The agent must copy the person's exact words or ask again. |
-| `in-conflict` | The field already has an open conflict. It must be settled first. |
+| `in-conflict` | The field already has an open conflict, so the value was not stored. The rejection carries `kept` and `incoming` with their quotes, and its detail names the next call: `interview_resolve_conflict` with this `path` and `kept` or `incoming`. |
 
 Two more outcomes are not rejections:
 
@@ -69,6 +69,10 @@ If any answer changes after approval, the hash changes and the approval no longe
 ## Conflicts are never settled by the agent
 
 When the person gives a second, different value for a field, the code does not overwrite the first. It records a conflict and keeps both values with their quotes. The agent shows both in plain words, says which came first, and asks. Only then does it call `interview_resolve_conflict` with `kept` or `incoming`.
+
+While a conflict is open, a new proposal for that field is not stored. `interview_record` rejects it with `in-conflict`. The rejection holds both values with their quotes, and its detail names the next call: `interview_resolve_conflict` with the field's path and `kept` or `incoming`.
+
+The agent also settles the conflict first. When the plan holds a `resolve-conflict` question and the person's reply picks one of the two values, the agent calls `interview_resolve_conflict` before `interview_record`, then records the rest of that reply without a proposal for the conflicted path. If the reply does not clearly pick one, the agent asks. This order is set in the agent prompt and in `skills/run-interview/SKILL.md`. The code does not enforce it, because the choice is the person's and the code cannot read it from a reply.
 
 The dashboard page shows open conflicts side by side, as "Earlier answer (kept)" and "New answer", each with the person's quote. The page does not resolve conflicts. It tells the person to answer in chat.
 
@@ -108,6 +112,14 @@ The agent's model is set to `auto`, so it uses the model your Crew is signed in 
 ## Verified live
 
 We ran it in Crew chat. The agent started a tour interview, recorded answers, and caught a changed WhatsApp number as a conflict. The Interviews page then showed both quotes side by side.
+
+### What we learned from a live run
+
+The live chat also showed a flaw. The agent hit the `in-conflict` rejection, and the agent first told the person that a tool had failed. The conflict was not a failure. The check did what it should and kept the second value out of the record. But the old rejection detail only said "resolve the conflict first". It did not name the tool or the path, and it did not carry the two quotes, so the agent had little to go on and reported an error to the person.
+
+Commit 797bedb changed two things. The `in-conflict` rejection now names the exact call (`interview_resolve_conflict`, with the path and `kept` or `incoming`) and carries both quotes. The agent prompt and the skill now say to settle an open conflict before recording anything else from the same reply, and never to tell the person that something failed when the fix is to resolve the conflict.
+
+The wording in the prompt and skill steers the model. It does not bind it, and we have not measured how often a model follows it. The part the code guarantees is that a proposal for a field in conflict is never stored.
 
 The repo also has `node:test` suites for the store, the interview logic, the MCP server and the backend. Run them with `npm test`.
 

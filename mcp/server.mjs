@@ -96,7 +96,11 @@ const TOOLS = [
       "Returns { accepted, rejected, conflicts, plan }. Each rejected entry has a reason code and detail: " +
       "act on it. Unknown path: use a path from the plan. Invalid value: ask again with the plan's hint. " +
       "Quote not found: quote the person's own words exactly or ask again. " +
-      "Vague answer: ask for a concrete value, such as a number. " +
+      "A vague value is not rejected: it is stored as proposed, so ask for a concrete value, such as a number. " +
+      "In conflict: the field already has an open conflict, so the value was not stored. The entry carries kept and incoming with their quotes, " +
+      "and its detail names the next call. Ask the person which value is right (skip the question if their reply already said), " +
+      "call interview_resolve_conflict with that path and choice kept or incoming, then record anything else from the reply. This is not a tool failure. " +
+      "If the plan already holds a resolve-conflict question and the reply picks a side, call interview_resolve_conflict before interview_record and send no proposal for that path. " +
       "Conflicts hold { path, kept, incoming }: show both values to the person and let them pick, then call interview_resolve_conflict. " +
       "Then continue with the returned plan. An empty proposals list is fine when the reply held no usable value.",
     readOnly: false,
