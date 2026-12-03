@@ -15,8 +15,8 @@ A chat model that fills in a form will sometimes invent a value, mishear a numbe
 - **Code checks every value.** For each proposed value the skeleton checks, in order: the path exists in the schema, the value is valid for the field, the quote really appears in the person's reply, it does not conflict with an earlier answer, and it is not vague. A rejection comes back with a reason the agent must act on.
 - **Human-only approval, bound to the summary hash.** The agent has no approve tool. The person approves on the Interviews page against the hash of the summary they are looking at. If any answer changes afterwards, the hash changes and the approval no longer counts.
 - **Export only after approval.** JSON and Markdown export are refused until the summary is approved, and refused again if it changed after approval.
-- **Works in any Crew channel.** Dashboard chat, Slack, WhatsApp, or any channel your Crew is connected to.
-- **Resumable sessions.** Every session is saved on disk. Start in Slack, finish in the dashboard.
+- **Runs as a Crew agent.** Tested in the Crew dashboard chat. Because it is a Crew agent, it can also run in the other channels your Crew is connected to (not tested yet).
+- **Resumable sessions.** Every session is saved on disk. A session can be picked up again later, in the same or another chat.
 - **No silent conflicts.** If the person contradicts an earlier answer, the agent shows both values and the person picks. While a conflict is open, a new value for that field is rejected with both quotes and the exact next call, and the agent settles the conflict before it records anything else from the same reply.
 - **Vague answers stay unconfirmed.** "About three hours, maybe more" is stored as proposed and confirmed with the person before it counts.
 - **Your own schemas.** Drop a JSON Schema file in the data folder and it appears in the list.

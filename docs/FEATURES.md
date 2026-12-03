@@ -16,7 +16,7 @@ You tell a Crew agent you want to be interviewed. It asks a few questions at a t
 
 | Piece | File | What it is |
 |---|---|---|
-| Agent | `agents/interviewer.json` | The `interviewer` agent. Works in dashboard chat, Slack, WhatsApp, or any channel your Crew is connected to. |
+| Agent | `agents/interviewer.json` | The `interviewer` agent. Tested in the Crew dashboard chat; as a Crew agent it can also run in other channels your Crew is connected to (not tested yet). |
 | MCP server | `mcp/server.mjs` | Its own stdio MCP server with 11 `interview_*` tools. Plain Node, no dependencies. |
 | Dashboard page | `ui/`, route `/apps/totophetbot-interviews` | The **Interviews** page in the sidebar. Lists sessions, shows answers, conflicts and the summary, and holds the Approve button. |
 | Skill | `skills/run-interview/SKILL.md` | The step-by-step way to run an interview with the tools. |
@@ -80,7 +80,7 @@ The dashboard page shows open conflicts side by side, as "Earlier answer (kept)"
 
 Every session is one JSON file in `sessions/` in the data folder. Writes are atomic: the app writes a temp file, syncs it, and renames it over the old file. The data folder is `TOTOPHETBOT_DATA`, or `~/.kiro/crew/apps/totophetbot-interviews/data` by default.
 
-`interview_list_sessions` and `interview_status` let the agent find a session and say how far along it is. A person can start in Slack and finish in the dashboard chat. The page shows progress as counts of confirmed, proposed, conflict, skipped and empty fields, and refreshes every 5 seconds while it is open.
+`interview_list_sessions` and `interview_status` let the agent find a session and say how far along it is. A person can stop and pick the session up again later. The page shows progress as counts of confirmed, proposed, conflict, skipped and empty fields, and refreshes every 5 seconds while it is open.
 
 ## Schemas
 
