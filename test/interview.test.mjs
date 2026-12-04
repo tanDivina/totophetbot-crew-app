@@ -375,6 +375,21 @@ describe("recordReply", () => {
     assert.deepEqual(good.accepted, [{ path: "/day", status: "confirmed" }]);
   });
 
+  it("lists the allowed values when a value is not one of them", async () => {
+    await installSchema("days", {
+      type: "object",
+      required: ["days"],
+      properties: { days: { title: "Days", type: "array", items: { type: "string", enum: ["monday", "tuesday"] } } },
+    });
+    const { sessionId } = await iv.startInterview({ schemaId: "days", label: "Op" });
+    const reply = "We run on Tuesday";
+    const bad = await iv.recordReply(sessionId, { reply, proposals: [P("/days", ["Tuesday"], "Tuesday")] });
+    assert.equal(bad.rejected[0].reason, "invalid-value");
+    assert.match(bad.rejected[0].detail, /allowed values: "monday", "tuesday"/);
+    const good = await iv.recordReply(sessionId, { reply, proposals: [P("/days", ["tuesday"], "Tuesday")] });
+    assert.equal(good.accepted[0].status, "confirmed");
+  });
+
   it("keeps good proposals when other proposals in the same reply are rejected", async () => {
     const { sessionId } = await startTour();
     const res = await iv.recordReply(sessionId, {

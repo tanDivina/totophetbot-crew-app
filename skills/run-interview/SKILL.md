@@ -74,7 +74,7 @@ The result is `{ accepted, rejected, conflicts, plan }`. Deal with it before ask
 | `accepted` with `fromEarlierReply: true` | The quote came from an earlier reply. Nothing to ask. |
 | `accepted` with `corrected: true` | The correction replaced the earlier value, shown in `replaced`. Nothing to ask. You may say briefly that you changed it. |
 | `rejected`, reason `unknown-path` | Use a path from the plan. If the detail says the field does not exist yet, the person may have another item to add: ask, then `interview_add_item`. |
-| `rejected`, reason `invalid-value` | The value breaks the field's rules. If the detail names a format and says how to write it, convert the person's answer and record again with the same quote. Otherwise ask again with the plan's `hint`. Do not retry the same value. |
+| `rejected`, reason `invalid-value` | The value breaks the field's rules. If the detail names a format or lists allowed values, convert the person's answer ("Tuesday" is `tuesday`) and record again with the same quote. Never ask the person to rephrase for that. Otherwise ask again with the plan's `hint`. Do not retry the same value. |
 | `rejected`, reason `quote-not-found` | Copy their exact words, or ask again. Do not reword the quote. |
 | `rejected`, reason `in-conflict` | The entry carries `kept`, `incoming` and a detail naming the call. Ask the person which value is right (skip the question if their reply already said), call `interview_resolve_conflict` with that `path` and the choice, then record anything else. Do not tell the person it failed. |
 | `conflicts` | Show `kept` and `incoming` with their quotes in plain words. Let the person pick. Then call `interview_resolve_conflict` with `kept` or `incoming`. Never pick for them. |
