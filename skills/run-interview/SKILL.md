@@ -2,7 +2,7 @@
 name: run-interview
 description: Run a schema-driven interview in chat with the interview_* tools. Lists schemas, starts or resumes a session, asks only the planner's questions, records every answer with an exact quote, acts on rejections and conflicts, and sends the person to the Interviews page to approve. Use when someone wants to be interviewed, fill in a listing or report by chatting, or continue an earlier interview.
 always: false
-triggers: interview, start an interview, onboarding interview, tour listing, devpost, field report, informe de finca, entrevista, continue my interview
+triggers: interview, start an interview, onboarding interview, tour listing, booking, book a tour, reservation, reserva, form, devpost, field report, informe de finca, entrevista, continue my interview
 ---
 
 # Run an interview
@@ -13,6 +13,7 @@ The tools of the `totophetbot` server run the interview. Code checks every value
 
 1. If the person wants to continue, call `interview_list_sessions`. Match by label, schema and `updatedAt`, confirm which one with them, then call `interview_next` with its `sessionId`. Do not start a second session.
 2. Otherwise call `interview_list_schemas`. Offer the titles (with `languages` when more than one) and let the person choose. Do not guess an id.
+   The list is not only tour listings: people add their own schemas, such as a booking form. When someone asks for something (a booking, a report), check the list before you say you cannot help. If a title fits, offer that interview. Say you cannot help only when nothing fits, and name what exists.
 3. Call `interview_start` with `schemaId`, `lang` (`en` or `es`, the language the person writes in) and a short `label` such as the business name. Keep the `sessionId`. The result holds the first `plan`.
 
 ## 2. Ask
@@ -49,9 +50,12 @@ Call `interview_record` with:
 - `reply`: the person's message, verbatim and complete.
 - `proposals`: one entry for each value they gave.
   - `path`: exactly as in the plan.
-  - `value`: typed as the field needs it. Numbers as numbers, yes or no as true or false, several items as a list of texts. Convert only what the person said: "3 hours" is 180 minutes, "6:30 am" is "06:30".
+  - `value`: typed as the field needs it. Numbers as numbers, yes or no as true or false, several items as a list of texts. Convert only what the person said: "3 hours" is 180 minutes, "6:30 am" is "06:30", and for a date field "Saturday December 12, 2026" is "2026-12-12". The quote stays their own words.
   - `quote`: words copied exactly from the reply. The code searches the reply for them, ignoring case and extra spaces.
   - `inferred: true` when you worked the value out and the person did not state it. `vague: true` when they were unsure or approximate. Both stay proposed and come back as a `confirm` question.
+  - `correction: true` only when the reply explicitly changes the person's own earlier answer for that field: "make that 5, my sister is joining", "actually it is Tuesday", "sorry, I meant the other number". The quote must hold the correcting words. The new value replaces the old one and you do not ask which is right.
+
+A different value with no sign that the person meant to change it is not a correction. A new phone number that turns up with no explanation is an example. Leave `correction` out. The code raises a conflict and you ask the person which value is right.
 
 Never propose a value the person did not say. If the reply holds nothing usable, send `proposals: []` and ask again.
 
@@ -63,8 +67,9 @@ The result is `{ accepted, rejected, conflicts, plan }`. Deal with it before ask
 |---|---|
 | `accepted` with `confirmed` | Nothing. The value is stored. |
 | `accepted` with `proposed` | It will come back as a `confirm` question. |
+| `accepted` with `corrected: true` | The correction replaced the earlier value, shown in `replaced`. Nothing to ask. You may say briefly that you changed it. |
 | `rejected`, reason `unknown-path` | Use a path from the plan. If the detail says the field does not exist yet, the person may have another item to add: ask, then `interview_add_item`. |
-| `rejected`, reason `invalid-value` | The value breaks the field's rules. Ask again with the plan's `hint`. Do not retry the same value. |
+| `rejected`, reason `invalid-value` | The value breaks the field's rules. If the detail names a format and says how to write it, convert the person's answer and record again with the same quote. Otherwise ask again with the plan's `hint`. Do not retry the same value. |
 | `rejected`, reason `quote-not-found` | Copy their exact words, or ask again. Do not reword the quote. |
 | `rejected`, reason `in-conflict` | The entry carries `kept`, `incoming` and a detail naming the call. Ask the person which value is right (skip the question if their reply already said), call `interview_resolve_conflict` with that `path` and the choice, then record anything else. Do not tell the person it failed. |
 | `conflicts` | Show `kept` and `incoming` with their quotes in plain words. Let the person pick. Then call `interview_resolve_conflict` with `kept` or `incoming`. Never pick for them. |

@@ -34,7 +34,8 @@ const TOOLS = [
     title: "List interview schemas",
     description:
       "List the schemas an interview can be started for (bundled and user-added). Each entry has id, title, languages, fieldCount and source. " +
-      "Call this first when the person asks to start an interview, then offer the titles and let them choose. Do not guess a schema id.",
+      "Call this first when the person asks to start an interview or asks for anything a form could cover (a booking, a report, a listing), then offer the titles and let them choose. " +
+      "Users add their own schemas, so check this list before saying you cannot help. Do not guess a schema id.",
     readOnly: true,
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     run: () => interview.listSchemas(),
@@ -93,6 +94,9 @@ const TOOLS = [
       "Never invent a value and never propose something the person did not say. " +
       "Set inferred true when you worked the value out instead of reading it, and vague true when the person was unsure, approximate or evasive. " +
       "Inferred and vague values are stored as proposed and need the person's confirmation. " +
+      "Set correction true only when the latest reply explicitly changes an earlier answer (\"make that 5\", \"actually\", \"sorry, I meant\"), " +
+      "and quote the correcting words. A correction replaces the earlier value: the accepted entry has corrected true and replaced (the old value and quote). " +
+      "A different value with no sign the person meant to change it is not a correction: leave correction out, the code raises a conflict and you ask the person. " +
       "Returns { accepted, rejected, conflicts, plan }. Each rejected entry has a reason code and detail: " +
       "act on it. Unknown path: use a path from the plan. Invalid value: ask again with the plan's hint. " +
       "Quote not found: quote the person's own words exactly or ask again. " +
@@ -131,6 +135,13 @@ const TOOLS = [
               },
               inferred: { type: "boolean", description: "True when the value was worked out, not stated. Stays proposed." },
               vague: { type: "boolean", description: "True when the person was unsure or approximate. Stays proposed." },
+              correction: {
+                type: "boolean",
+                description:
+                  "True only when the person's latest reply explicitly changes their earlier answer for this field, such as \"make that 5, my sister is joining\" or \"sorry, I meant Tuesday\". " +
+                  "The quote must contain the correcting words. The new value replaces the old one instead of becoming a conflict. " +
+                  "Leave it out when a different value appears with no sign of a change.",
+              },
             },
             required: ["path", "value", "quote"],
             additionalProperties: false,

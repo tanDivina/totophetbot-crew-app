@@ -359,6 +359,22 @@ describe("recordReply", () => {
     assert.equal((await iv.getStatus(sessionId)).counts.confirmed, 0);
   });
 
+  it("says how to write a date when a date field gets a spoken date", async () => {
+    await installSchema("dated", {
+      type: "object",
+      required: ["day"],
+      properties: { day: { title: "Day", type: "string", format: "date" } },
+    });
+    const { sessionId } = await iv.startInterview({ schemaId: "dated", label: "Guest" });
+    const reply = "We'd like Saturday December 12, 2026";
+    const bad = await iv.recordReply(sessionId, { reply, proposals: [P("/day", "Saturday December 12, 2026", "Saturday December 12, 2026")] });
+    assert.equal(bad.rejected[0].reason, "invalid-value");
+    assert.match(bad.rejected[0].detail, /format is date/);
+    assert.match(bad.rejected[0].detail, /YYYY-MM-DD/);
+    const good = await iv.recordReply(sessionId, { reply, proposals: [P("/day", "2026-12-12", "Saturday December 12, 2026")] });
+    assert.deepEqual(good.accepted, [{ path: "/day", status: "confirmed" }]);
+  });
+
   it("keeps good proposals when other proposals in the same reply are rejected", async () => {
     const { sessionId } = await startTour();
     const res = await iv.recordReply(sessionId, {
@@ -538,6 +554,143 @@ describe("conflicts", () => {
     const { sessionId } = await makeConflict();
     await rejectsWith(iv.resolveConflict(sessionId, NAME, "both"), "bad-input");
     await rejectsWith(iv.resolveConflict(sessionId, "/operator/contact", "kept"), "bad-input");
+  });
+});
+
+// ---------------------------------------------------------------- corrections
+
+describe("corrections", () => {
+  const NAME = "/operator/businessName";
+  const OLD = { value: "Sendero Verde Tours", quote: "Sendero Verde Tours" };
+
+  async function withName() {
+    const { sessionId } = await startTour();
+    await iv.recordReply(sessionId, { reply: "We are Sendero Verde Tours", proposals: [P(NAME, OLD.value, OLD.quote)] });
+    return sessionId;
+  }
+
+  it("replaces a confirmed value when the person explicitly corrects it, without a conflict", async () => {
+    const sessionId = await withName();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Sorry, I meant Camino Real Tours, we renamed last year",
+      proposals: [P(NAME, "Camino Real Tours", "Sorry, I meant Camino Real Tours", { correction: true })],
+    });
+    assert.deepEqual(res.conflicts, []);
+    assert.deepEqual(res.rejected, []);
+    assert.deepEqual(res.accepted, [{ path: NAME, status: "confirmed", corrected: true, replaced: OLD }]);
+    assert.ok(res.plan.questions.every((q) => q.kind !== "resolve-conflict"));
+
+    const status = await iv.getStatus(sessionId);
+    assert.equal(status.counts.conflict, 0);
+    assert.equal(status.counts.confirmed, 1);
+    const field = (await iv.getDetail(sessionId)).fields.find((f) => f.path === NAME);
+    assert.equal(field.status, "confirmed");
+    assert.equal(field.value, "Camino Real Tours");
+    assert.equal(field.quote, "Sorry, I meant Camino Real Tours");
+  });
+
+  it("still makes the same different value a conflict without the correction flag", async () => {
+    const sessionId = await withName();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Sorry, I meant Camino Real Tours, we renamed last year",
+      proposals: [P(NAME, "Camino Real Tours", "Sorry, I meant Camino Real Tours")],
+    });
+    assert.deepEqual(res.accepted, []);
+    assert.equal(res.conflicts.length, 1);
+    assert.equal((await iv.getStatus(sessionId)).counts.conflict, 1);
+  });
+
+  it("rejects a correction whose quote is not in the reply and keeps the old value", async () => {
+    const sessionId = await withName();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Camino Real Tours",
+      proposals: [P(NAME, "Camino Real Tours", "make that Camino Real Tours", { correction: true })],
+    });
+    assert.deepEqual(
+      res.rejected.map((r) => [r.path, r.reason]),
+      [[NAME, "quote-not-found"]],
+    );
+    assert.deepEqual(res.accepted, []);
+    const field = (await iv.getDetail(sessionId)).fields.find((f) => f.path === NAME);
+    assert.equal(field.value, OLD.value);
+  });
+
+  it("rejects a correction with an invalid value", async () => {
+    const sessionId = await withName();
+    const res = await iv.recordReply(sessionId, {
+      reply: "actually make that 5",
+      proposals: [P(NAME, 5, "make that 5", { correction: true })],
+    });
+    assert.deepEqual(
+      res.rejected.map((r) => [r.path, r.reason]),
+      [[NAME, "invalid-value"]],
+    );
+  });
+
+  it("treats a correction on an empty field as a normal answer", async () => {
+    const { sessionId } = await startTour();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Actually we are Camino Real Tours",
+      proposals: [P(NAME, "Camino Real Tours", "Actually we are Camino Real Tours", { correction: true })],
+    });
+    assert.deepEqual(res.accepted, [{ path: NAME, status: "confirmed" }]);
+    assert.deepEqual(res.conflicts, []);
+  });
+
+  it("reports the same value with a correction flag as unchanged", async () => {
+    const sessionId = await withName();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Actually it is Sendero Verde Tours",
+      proposals: [P(NAME, OLD.value, OLD.quote, { correction: true })],
+    });
+    assert.deepEqual(res.accepted, [{ path: NAME, status: "unchanged" }]);
+  });
+
+  it("keeps an inferred correction proposed until the person confirms it", async () => {
+    const sessionId = await withName();
+    const res = await iv.recordReply(sessionId, {
+      reply: "Actually use the new name, Camino Real",
+      proposals: [P(NAME, "Camino Real Tours", "Camino Real", { correction: true, inferred: true })],
+    });
+    assert.deepEqual(res.accepted, [{ path: NAME, status: "proposed", corrected: true, replaced: OLD }]);
+    assert.equal(res.plan.questions[0].kind, "confirm");
+    assert.equal((await iv.getStatus(sessionId)).counts.conflict, 0);
+  });
+
+  it("replaces a proposed value with a correction", async () => {
+    const { sessionId } = await startTour();
+    await iv.recordReply(sessionId, {
+      reply: "Something like Sendero Verde",
+      proposals: [P(NAME, OLD.value, "Sendero Verde", { vague: true })],
+    });
+    const res = await iv.recordReply(sessionId, {
+      reply: "No wait, make that Camino Real Tours",
+      proposals: [P(NAME, "Camino Real Tours", "make that Camino Real Tours", { correction: true })],
+    });
+    assert.deepEqual(res.accepted, [
+      { path: NAME, status: "confirmed", corrected: true, replaced: { value: OLD.value, quote: "Sendero Verde" } },
+    ]);
+  });
+
+  it("still rejects a correction for a field that is in conflict", async () => {
+    const sessionId = await withName();
+    await iv.recordReply(sessionId, { reply: "Camino Real Tours", proposals: [P(NAME, "Camino Real Tours", "Camino Real Tours")] });
+    const res = await iv.recordReply(sessionId, {
+      reply: "Sorry, I meant Third Name Tours",
+      proposals: [P(NAME, "Third Name Tours", "I meant Third Name Tours", { correction: true })],
+    });
+    assert.deepEqual(
+      res.rejected.map((r) => [r.path, r.reason]),
+      [[NAME, "in-conflict"]],
+    );
+  });
+
+  it("refuses a correction flag that is not a boolean", async () => {
+    const { sessionId } = await startTour();
+    await rejectsWith(
+      iv.recordReply(sessionId, { reply: "Camino", proposals: [P(NAME, "Camino", "Camino", { correction: "yes" })] }),
+      "bad-input",
+    );
   });
 });
 

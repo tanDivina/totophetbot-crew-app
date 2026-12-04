@@ -153,6 +153,8 @@ test("tools/list exposes the interview tools, no approve tool, strict flat schem
   const item = record.inputSchema.properties.proposals.items;
   assert.equal(item.additionalProperties, false);
   assert.deepEqual([...item.required].sort(), ["path", "quote", "value"]);
+  assert.equal(item.properties.correction.type, "boolean");
+  assert.match(item.properties.correction.description, /explicitly changes/);
   assert.deepEqual(record.inputSchema.required.sort(), ["proposals", "reply", "sessionId"]);
   // The rules are taught in the descriptions.
   assert.match(record.description, /quote/i);
@@ -280,4 +282,35 @@ test("answer text never reaches stderr", async () => {
     proposals: [{ path: "/operator/businessName", value: secret, quote: secret }],
   });
   assert.ok(!client.stderr.includes(secret));
+});
+
+test("a correction replaces the value; the same value without the flag is a conflict", async () => {
+  const schemaId = (await client.call("interview_list_schemas", {})).body.find((s) => /tour-onboarding/.test(s.id)).id;
+  const NAME = "/operator/businessName";
+  const record = (sessionId, reply, quote, extra = {}) =>
+    client.call("interview_record", { sessionId, reply, proposals: [{ path: NAME, value: quote === "Sendero Verde Tours" ? quote : "Camino Real Tours", quote, ...extra }] });
+
+  const a = (await client.call("interview_start", { schemaId })).body.sessionId;
+  await record(a, "We are Sendero Verde Tours.", "Sendero Verde Tours");
+  const corrected = await record(a, "Sorry, I meant Camino Real Tours.", "I meant Camino Real Tours", { correction: true });
+  assert.equal(corrected.isError, false);
+  assert.deepEqual(corrected.body.conflicts, []);
+  assert.deepEqual(corrected.body.accepted, [
+    {
+      path: NAME,
+      status: "confirmed",
+      corrected: true,
+      replaced: { value: "Sendero Verde Tours", quote: "Sendero Verde Tours" },
+    },
+  ]);
+  assert.equal((await client.call("interview_status", { sessionId: a })).body.counts.conflict, 0);
+
+  const b = (await client.call("interview_start", { schemaId })).body.sessionId;
+  await record(b, "We are Sendero Verde Tours.", "Sendero Verde Tours");
+  const conflict = await record(b, "Sorry, I meant Camino Real Tours.", "I meant Camino Real Tours");
+  assert.deepEqual(conflict.body.accepted, []);
+  assert.equal(conflict.body.conflicts.length, 1);
+
+  const badQuote = await record(a, "Camino Real Tours.", "make that Camino Real Tours", { correction: true });
+  assert.equal(badQuote.body.rejected[0].reason, "quote-not-found");
 });

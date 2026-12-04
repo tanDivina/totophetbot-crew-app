@@ -48,6 +48,7 @@ A rejection comes back with a reason code and a short detail. The agent has to a
 Two more outcomes are not rejections:
 
 - **Conflict.** A different value for an already confirmed field becomes a conflict. It comes back in `conflicts` with both quotes.
+- **Correction.** A proposal marked `correction: true` replaces the earlier value instead. The agent sets it only when the reply explicitly changes the person's own answer, such as "make that 5, my sister is joining". The accepted entry has `corrected: true` and `replaced`, the old value with its quote. All checks above still apply. On an empty field a correction is a normal answer, and on a field already in conflict it is rejected with `in-conflict`.
 - **Proposed.** An inferred or vague value is stored as proposed. It comes back as a confirm question, and `interview_confirm` is called only after the person says yes to that one value.
 
 Other failures return an error code: `bad-input`, `unknown-schema`, `unknown-session`, `not-ready`, `hash-mismatch`, `not-approved` and `changed-since-approval`. Error messages name paths and rules, not answer text.
@@ -68,11 +69,13 @@ If any answer changes after approval, the hash changes and the approval no longe
 
 ## Conflicts are never settled by the agent
 
-When the person gives a second, different value for a field, the code does not overwrite the first. It records a conflict and keeps both values with their quotes. The agent shows both in plain words, says which came first, and asks. Only then does it call `interview_resolve_conflict` with `kept` or `incoming`.
+When the person gives a second, different value for a field with no sign that they meant to change it, the code does not overwrite the first. It records a conflict and keeps both values with their quotes. The agent shows both in plain words, says which came first, and asks. Only then does it call `interview_resolve_conflict` with `kept` or `incoming`.
 
 While a conflict is open, a new proposal for that field is not stored. `interview_record` rejects it with `in-conflict`. The rejection holds both values with their quotes, and its detail names the next call: `interview_resolve_conflict` with the field's path and `kept` or `incoming`.
 
 The agent also settles the conflict first. When the plan holds a `resolve-conflict` question and the person's reply picks one of the two values, the agent calls `interview_resolve_conflict` before `interview_record`, then records the rest of that reply without a proposal for the conflicted path. If the reply does not clearly pick one, the agent asks. This order is set in the agent prompt and in `skills/run-interview/SKILL.md`. The code does not enforce it, because the choice is the person's and the code cannot read it from a reply.
+
+A clear correction is different. If a guest said "4 adults" and later says "make that 5, my sister is joining", asking "4 or 5?" would be annoying. The agent marks that proposal `correction: true` and quotes the correcting words. The code then raises the conflict and settles it at once with the new value, so the field is confirmed with the new value and quote. The result reports `corrected: true` and the replaced value. The model only proposes the correction. The code still checks the quote and the value, and the person still approves the summary. The session does not keep the replaced value after that call. The reply that held the old value stays in the session's turns.
 
 The dashboard page shows open conflicts side by side, as "Earlier answer (kept)" and "New answer", each with the person's quote. The page does not resolve conflicts. It tells the person to answer in chat.
 
