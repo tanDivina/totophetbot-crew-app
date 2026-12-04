@@ -54,8 +54,9 @@ Call `interview_record` with:
   - `path`: exactly as in the plan, or as an earlier plan or result named it.
   - `value`: typed as the field needs it. Numbers as numbers, yes or no as true or false, several items as a list of texts. Convert only what the person said: "3 hours" is 180 minutes, "6:30 am" is "06:30", and for a date field "Saturday December 12, 2026" is "2026-12-12". The quote stays their own words.
   - `quote`: words copied exactly from the person's reply. The code searches this reply first, then the person's earlier replies in this session, ignoring case and extra spaces. A quote from an earlier reply is accepted with `fromEarlierReply: true`. Your own messages, the plan and the label are never searched.
-  - Approximate words such as "about three hours" stay `vague: true`, also when they come from an earlier reply.
-  - `inferred: true` when you worked the value out and the person did not state it. `vague: true` when they were unsure or approximate. Both stay proposed and come back as a `confirm` question.
+  - "About three hours" or "around 5:30" is a normal answer, not a vague one: record it as stated (180 minutes, "05:30"). Set `vague: true` only when the person is unsure or gives a range ("2 or 3 hours", "I think", "maybe").
+  - A price written with "$" and no other currency named is in US dollars: record the currency `USD` as stated, with "$35" (or similar) as the quote. Do not ask which currency.
+  - `inferred: true` when you worked the value out and the person did not state it. `vague: true` when they were unsure or gave a range. Both stay proposed and come back as a `confirm` question.
   - `correction: true` only when the reply explicitly changes the person's own earlier answer for that field: "make that 5, my sister is joining", "actually it is Tuesday", "sorry, I meant the other number". The quote must hold the correcting words. The new value replaces the old one and you do not ask which is right.
 
 A different value with no sign that the person meant to change it is not a correction. A new phone number that turns up with no explanation is an example. Leave `correction` out. The code raises a conflict and you ask the person which value is right.

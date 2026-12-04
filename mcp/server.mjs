@@ -93,7 +93,7 @@ const TOOLS = [
       "and quote (text copied exactly from the person's words; the code searches this reply, then earlier replies of this session, and marks such entries fromEarlierReply true). " +
       "Record values for fields the plan has not asked yet too, such as everything in a pasted voice note. " +
       "Never invent a value and never propose something the person did not say. " +
-      "Set inferred true when you worked the value out instead of reading it, and vague true when the person was unsure, approximate or evasive. " +
+      "Set inferred true when you worked the value out instead of reading it, and vague true when the person was unsure, gave a range or was evasive (about three hours is not vague). " +
       "Inferred and vague values are stored as proposed and need the person's confirmation. " +
       "Set correction true only when the latest reply explicitly changes an earlier answer (\"make that 5\", \"actually\", \"sorry, I meant\"), " +
       "and quote the correcting words. A correction replaces the earlier value: the accepted entry has corrected true and replaced (the old value and quote). " +
@@ -135,7 +135,7 @@ const TOOLS = [
                 description: "Words copied exactly from the person's reply, this one or an earlier one in the session, that support the value.",
               },
               inferred: { type: "boolean", description: "True when the value was worked out, not stated. Stays proposed." },
-              vague: { type: "boolean", description: "True when the person was unsure or approximate. Stays proposed." },
+              vague: { type: "boolean", description: "True when the person was unsure or gave a range (not for \"about three hours\"). Stays proposed." },
               correction: {
                 type: "boolean",
                 description:
