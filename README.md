@@ -8,6 +8,8 @@ Features write-up for the Best Kiro Crew App prize: [docs/FEATURES.md](docs/FEAT
 
 **Demo video (2:58):** https://youtu.be/OoK10rl1yUo (this app is App 5 of 5, from [2:20](https://youtu.be/OoK10rl1yUo?t=140))
 
+**New, December 4 (29 s):** [one pasted voice note, one question, 18 required fields](docs/video/crew-voice-note-to-listing.mp4). The note is a sample, not a real operator.
+
 ![Two WhatsApp numbers side by side on the Interviews page. Only the person can choose.](docs/img/interviews-conflict.jpg)
 
 ![The interviewer agent, its MCP server and the Interviews page](docs/img/crew-app.jpg)
@@ -25,7 +27,7 @@ A chat model that fills in a form will sometimes invent a value, mishear a numbe
 - **Resumable sessions.** Every session is saved on disk. A session can be picked up again later, in the same or another chat.
 - **Paste once.** Values in a pasted voice note or transcript are recorded right away, even for fields asked later, and still checked against the person's own words in any earlier reply.
 - **No silent conflicts.** If the person contradicts an earlier answer, the agent shows both values and the person picks. A clear correction is not a conflict: when the person says "make that 5, my sister is joining", the new value replaces the old one and nobody asks "4 or 5?". While a conflict is open, a new value for that field is rejected with both quotes and the exact next call, and the agent settles the conflict before it records anything else from the same reply.
-- **Vague answers stay unconfirmed.** "About three hours, maybe more" is stored as proposed and confirmed with the person before it counts.
+- **Vague answers stay unconfirmed.** "About three hours, maybe more" is stored as proposed and confirmed with the person before it counts. Plain "about three hours" is a normal answer and is saved as 180 minutes.
 - **Your own schemas.** Drop a JSON Schema file in the data folder and it appears in the list.
 - **Local data.** Sessions are JSON files on your machine. Answer text is never logged.
 - **No API key.** The interviewer is a Crew agent, so it runs on the Kiro model your Crew is already signed in with.

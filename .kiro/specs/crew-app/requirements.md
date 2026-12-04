@@ -32,3 +32,12 @@
 ## R7 Packaging
 1. Installs with `kirocrew app install <path>` and enables cleanly; ships the interviewer agent, the run-interview skill, the MCP server, the backend and the page.
 2. README explains features, install, a sample chat, and that the engine is the vendored Tot op het Bot skeleton (MIT, same author).
+
+## R8 Real use (added December 4, after using the app on a pasted tour-operator voice note)
+1. WHEN the person clearly corrects an earlier answer ("make that 6") THEN the system SHALL replace the value and SHALL NOT raise a conflict. A different value with no sign of a change SHALL still raise a conflict.
+2. WHEN an earlier reply in the session already answers a field THEN the agent SHALL record it from that reply, with its exact quote checked in code, and SHALL NOT ask for it again.
+3. Approximate wording ("about three hours") SHALL count as a stated answer. Only doubt or a range ("2 or 3 hours", "maybe") SHALL make a value vague.
+4. WHEN a value is rejected for its format or its allowed values THEN the rejection SHALL name the format or list the allowed values, so the agent converts the answer instead of asking again.
+5. Before saying it cannot help, the agent SHALL check the list of schemas.
+6. The agent SHALL keep the language the interview started in.
+
