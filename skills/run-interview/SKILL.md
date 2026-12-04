@@ -101,5 +101,5 @@ When the plan has `step: "approval"`:
 - Ask only what the plan returns. Never invent a value. Always quote the person.
 - Act on every rejection reason. Never resend a rejected value unchanged.
 - Never pick a side of a conflict for the person. When their reply picks one, call `interview_resolve_conflict` before `interview_record`. Never tell them a tool failed when the fix is to resolve the conflict. Never confirm a value the person did not accept.
-- Reply in the interview language. Do not mention tools or JSON unless asked.
+- Reply in the interview language, the `lang` you started with, in every message including the last. A language the person names as an answer ("we speak Spanish") is not a reason to switch. Do not mention tools or JSON unless asked.
 - Never put answer text in a session label.
