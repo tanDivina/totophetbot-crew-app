@@ -20,8 +20,8 @@ const PATH_DESCRIPTION =
 const INSTRUCTIONS = [
   "Interview rules. These tools run a schema-driven interview and check every value in code.",
   "1. Ask only the questions interview_next returns, in its wording, at most as many as it returns.",
-  "2. Never invent, guess or fill in a value. Propose only what the person said in their latest reply.",
-  "3. Every proposal needs a quote copied exactly from the person's reply.",
+  "2. Never invent, guess or fill in a value. Propose only what the person said in their replies in this interview. Record values for fields not asked yet right away, and record a planned field from an earlier reply instead of asking again.",
+  "3. Every proposal needs a quote copied exactly from the person's latest reply or an earlier reply in this session.",
   "4. When a proposal is rejected, act on the reason code. Do not retry the same value unchanged.",
   "5. Never resolve a conflict yourself. Show both values and let the person choose.",
   "6. You cannot approve. The person approves the summary on the dashboard page.",
@@ -90,7 +90,8 @@ const TOOLS = [
       "Submit the person's latest reply with the values you read from it. This is the only way to store a value. " +
       "reply: the person's message, verbatim and complete. " +
       "proposals: one entry per value, with path (as returned by the planner), value (typed as the schema needs: number, boolean, string or array of strings) " +
-      "and quote (text copied exactly from the reply; the code searches the reply for it). " +
+      "and quote (text copied exactly from the person's words; the code searches this reply, then earlier replies of this session, and marks such entries fromEarlierReply true). " +
+      "Record values for fields the plan has not asked yet too, such as everything in a pasted voice note. " +
       "Never invent a value and never propose something the person did not say. " +
       "Set inferred true when you worked the value out instead of reading it, and vague true when the person was unsure, approximate or evasive. " +
       "Inferred and vague values are stored as proposed and need the person's confirmation. " +
@@ -131,7 +132,7 @@ const TOOLS = [
                 type: "string",
                 minLength: 1,
                 maxLength: 2000,
-                description: "Words copied exactly from the person's reply that support the value.",
+                description: "Words copied exactly from the person's reply, this one or an earlier one in the session, that support the value.",
               },
               inferred: { type: "boolean", description: "True when the value was worked out, not stated. Stays proposed." },
               vague: { type: "boolean", description: "True when the person was unsure or approximate. Stays proposed." },

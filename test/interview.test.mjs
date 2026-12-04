@@ -449,6 +449,133 @@ describe("recordReply", () => {
   });
 });
 
+// ---------------------------------------------------------------- earlier replies
+
+const NOTE =
+  "Hi, this is Sendero Verde Tours. The tour takes about three hours. We go Tuesday, Thursday and Saturday, " +
+  "starting at 5:30 in the morning. Max 8 people, no wait, make that 6.";
+
+/** The stored source of a field, read from the skeleton session. */
+async function sourceOf(sessionId, fieldPath) {
+  const record = await store.readSession(sessionId);
+  return JSON.parse(record.session).fields[fieldPath].source;
+}
+
+/** Answer the plan with FIXTURE quotes until `stop(plan)` is true. Returns that plan. */
+async function answerUntil(sessionId, stop) {
+  let plan = await iv.getPlan(sessionId);
+  for (let i = 0; i < 20 && plan.step === "ask" && !stop(plan); i++) {
+    const asks = plan.questions.filter((q) => q.kind === "ask");
+    assert.ok(asks.length > 0, "the plan has only non-ask questions");
+    const res = await iv.recordReply(sessionId, {
+      reply: asks.map((q) => FIXTURE[q.path].quote).join(". "),
+      proposals: asks.map((q) => P(q.path, FIXTURE[q.path].value, FIXTURE[q.path].quote)),
+    });
+    assert.deepEqual(res.rejected, []);
+    plan = res.plan;
+  }
+  return plan;
+}
+
+describe("values from earlier replies", () => {
+  it("records a field planned only in a later round from the quote in reply 1", async () => {
+    const { sessionId } = await startTour();
+    const first = await iv.recordReply(sessionId, {
+      reply: NOTE,
+      proposals: [P("/operator/businessName", "Sendero Verde Tours", "Sendero Verde Tours")],
+    });
+    assert.deepEqual(first.accepted, [{ path: "/operator/businessName", status: "confirmed" }]);
+
+    const plan = await answerUntil(sessionId, (p) => p.questions.some((q) => q.path === "/tours/0/days"));
+    assert.ok(plan.questions.some((q) => q.path === "/tours/0/days"), "days never came up");
+    const later = await iv.recordReply(sessionId, {
+      reply: "Like I said in my note.",
+      proposals: [P("/tours/0/days", ["tuesday", "thursday", "saturday"], "Tuesday, Thursday and Saturday")],
+    });
+    assert.deepEqual(later.rejected, []);
+    assert.deepEqual(later.accepted, [{ path: "/tours/0/days", status: "confirmed", fromEarlierReply: true }]);
+    assert.deepEqual(await sourceOf(sessionId, "/tours/0/days"), {
+      kind: "reply",
+      turn: 0,
+      quote: "Tuesday, Thursday and Saturday",
+    });
+    assert.ok(!later.plan.questions?.some((q) => q.path === "/tours/0/days"));
+  });
+
+  it("still rejects a quote that is in no reply, not even in the label", async () => {
+    const { sessionId } = await startTour("en", "Cloud Forest Walks");
+    await iv.recordReply(sessionId, { reply: NOTE, proposals: [] });
+    const res = await iv.recordReply(sessionId, {
+      reply: "Yes.",
+      proposals: [
+        P("/operator/businessName", "Cloud Forest Walks", "Cloud Forest Walks"),
+        P("/tours/0/days", ["monday"], "Monday"),
+      ],
+    });
+    assert.deepEqual(res.accepted, []);
+    assert.deepEqual(
+      res.rejected.map((r) => [r.path, r.reason]),
+      [
+        ["/operator/businessName", "quote-not-found"],
+        ["/tours/0/days", "quote-not-found"],
+      ],
+    );
+  });
+
+  it("keeps unplanned fields from reply 1 out of later ask questions; vague ones come back as confirm", async () => {
+    const { sessionId } = await startTour();
+    const first = await iv.recordReply(sessionId, {
+      reply: NOTE,
+      proposals: [
+        P("/operator/businessName", "Sendero Verde Tours", "Sendero Verde Tours"),
+        P("/tours/0/days", ["tuesday", "thursday", "saturday"], "Tuesday, Thursday and Saturday"),
+        P("/tours/0/startTimes", ["05:30"], "5:30 in the morning"),
+        P("/tours/0/maxGroup", 6, "make that 6"),
+        P("/tours/0/durationMinutes", 180, "about three hours", { vague: true }),
+      ],
+    });
+    assert.deepEqual(first.rejected, []);
+    assert.deepEqual(
+      first.accepted.map((a) => [a.path, a.status, a.fromEarlierReply]),
+      [
+        ["/operator/businessName", "confirmed", undefined],
+        ["/tours/0/days", "confirmed", undefined],
+        ["/tours/0/startTimes", "confirmed", undefined],
+        ["/tours/0/maxGroup", "confirmed", undefined],
+        ["/tours/0/durationMinutes", "proposed", undefined],
+      ],
+    );
+    const seen = [];
+    let plan = first.plan;
+    for (let i = 0; i < 20 && plan.step === "ask"; i++) {
+      seen.push(...plan.questions.map((q) => [q.path, q.kind]));
+      const asks = plan.questions.filter((q) => q.kind === "ask");
+      if (asks.length === 0) break;
+      const res = await iv.recordReply(sessionId, {
+        reply: asks.map((q) => FIXTURE[q.path].quote).join(". "),
+        proposals: asks.map((q) => P(q.path, FIXTURE[q.path].value, FIXTURE[q.path].quote)),
+      });
+      assert.deepEqual(res.rejected, []);
+      plan = res.plan;
+    }
+    for (const p of ["/tours/0/days", "/tours/0/startTimes", "/tours/0/maxGroup", "/tours/0/durationMinutes"]) {
+      assert.ok(!seen.some(([path, kind]) => path === p && kind === "ask"), `${p} was asked again`);
+    }
+    assert.ok(seen.some(([path, kind]) => path === "/tours/0/durationMinutes" && kind === "confirm"));
+  });
+
+  it("raises a conflict when an earlier reply's value differs from a confirmed one", async () => {
+    const { sessionId } = await startTour();
+    await iv.recordReply(sessionId, { reply: NOTE, proposals: [P("/tours/0/maxGroup", 6, "make that 6")] });
+    const res = await iv.recordReply(sessionId, {
+      reply: "Anything else?",
+      proposals: [P("/tours/0/maxGroup", 8, "Max 8 people")],
+    });
+    assert.deepEqual(res.accepted, []);
+    assert.deepEqual(res.conflicts.map((c) => [c.path, c.kept.value, c.incoming.value]), [["/tours/0/maxGroup", 6, 8]]);
+  });
+});
+
 // ---------------------------------------------------------------- conflicts
 
 describe("conflicts", () => {

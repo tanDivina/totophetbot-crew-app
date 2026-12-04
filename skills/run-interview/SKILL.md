@@ -29,6 +29,8 @@ Ask only the questions in the plan, at most as many as it holds, in its wording 
 | `resolve-conflict` | Two different values (see `conflict.kept` and `conflict.incoming`). Show both, say which came first, let the person pick. When they pick, call `interview_resolve_conflict` first (see "Settle a conflict before recording"). |
 | `fix-invalid` | The stored value broke a rule. Ask again and use the `hint`. |
 
+Before you ask an `ask` question, check the person's earlier replies in this interview. If one already answers it (a pasted voice note or transcript often does), record it from that reply with its exact quote instead of asking again. Ask only what is truly missing, vague or contradicting.
+
 Keep it warm and short. One round of questions, then wait.
 
 ## 3. Settle a conflict before recording
@@ -48,10 +50,11 @@ Never tell the person that something failed or that you cannot save their answer
 Call `interview_record` with:
 
 - `reply`: the person's message, verbatim and complete.
-- `proposals`: one entry for each value they gave.
-  - `path`: exactly as in the plan.
+- `proposals`: one entry for each value they gave, also for fields the plan has not asked yet. A pasted note that holds the days, start time and price gets all of them recorded right away.
+  - `path`: exactly as in the plan, or as an earlier plan or result named it.
   - `value`: typed as the field needs it. Numbers as numbers, yes or no as true or false, several items as a list of texts. Convert only what the person said: "3 hours" is 180 minutes, "6:30 am" is "06:30", and for a date field "Saturday December 12, 2026" is "2026-12-12". The quote stays their own words.
-  - `quote`: words copied exactly from the reply. The code searches the reply for them, ignoring case and extra spaces.
+  - `quote`: words copied exactly from the person's reply. The code searches this reply first, then the person's earlier replies in this session, ignoring case and extra spaces. A quote from an earlier reply is accepted with `fromEarlierReply: true`. Your own messages, the plan and the label are never searched.
+  - Approximate words such as "about three hours" stay `vague: true`, also when they come from an earlier reply.
   - `inferred: true` when you worked the value out and the person did not state it. `vague: true` when they were unsure or approximate. Both stay proposed and come back as a `confirm` question.
   - `correction: true` only when the reply explicitly changes the person's own earlier answer for that field: "make that 5, my sister is joining", "actually it is Tuesday", "sorry, I meant the other number". The quote must hold the correcting words. The new value replaces the old one and you do not ask which is right.
 
@@ -67,6 +70,7 @@ The result is `{ accepted, rejected, conflicts, plan }`. Deal with it before ask
 |---|---|
 | `accepted` with `confirmed` | Nothing. The value is stored. |
 | `accepted` with `proposed` | It will come back as a `confirm` question. |
+| `accepted` with `fromEarlierReply: true` | The quote came from an earlier reply. Nothing to ask. |
 | `accepted` with `corrected: true` | The correction replaced the earlier value, shown in `replaced`. Nothing to ask. You may say briefly that you changed it. |
 | `rejected`, reason `unknown-path` | Use a path from the plan. If the detail says the field does not exist yet, the person may have another item to add: ask, then `interview_add_item`. |
 | `rejected`, reason `invalid-value` | The value breaks the field's rules. If the detail names a format and says how to write it, convert the person's answer and record again with the same quote. Otherwise ask again with the plan's `hint`. Do not retry the same value. |

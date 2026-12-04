@@ -48,6 +48,7 @@ A rejection comes back with a reason code and a short detail. The agent has to a
 Two more outcomes are not rejections:
 
 - **Conflict.** A different value for an already confirmed field becomes a conflict. It comes back in `conflicts` with both quotes.
+- **Earlier replies.** A quote may come from any earlier reply of the same session, not only the latest one, so a pasted voice note answers later questions without asking again. The stored source points to that reply's turn and the accepted entry has `fromEarlierReply: true`. Agent messages and labels are never searched.
 - **Correction.** A proposal marked `correction: true` replaces the earlier value instead. The agent sets it only when the reply explicitly changes the person's own answer, such as "make that 5, my sister is joining". The accepted entry has `corrected: true` and `replaced`, the old value with its quote. All checks above still apply. On an empty field a correction is a normal answer, and on a field already in conflict it is rejected with `in-conflict`.
 - **Proposed.** An inferred or vague value is stored as proposed. It comes back as a confirm question, and `interview_confirm` is called only after the person says yes to that one value.
 

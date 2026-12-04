@@ -23,6 +23,7 @@ A chat model that fills in a form will sometimes invent a value, mishear a numbe
 - **Export only after approval.** JSON and Markdown export are refused until the summary is approved, and refused again if it changed after approval.
 - **Runs as a Crew agent.** Tested in the Crew dashboard chat. Because it is a Crew agent, it can also run in the other channels your Crew is connected to (not tested yet).
 - **Resumable sessions.** Every session is saved on disk. A session can be picked up again later, in the same or another chat.
+- **Paste once.** Values in a pasted voice note or transcript are recorded right away, even for fields asked later, and still checked against the person's own words in any earlier reply.
 - **No silent conflicts.** If the person contradicts an earlier answer, the agent shows both values and the person picks. A clear correction is not a conflict: when the person says "make that 5, my sister is joining", the new value replaces the old one and nobody asks "4 or 5?". While a conflict is open, a new value for that field is rejected with both quotes and the exact next call, and the agent settles the conflict before it records anything else from the same reply.
 - **Vague answers stay unconfirmed.** "About three hours, maybe more" is stored as proposed and confirmed with the person before it counts.
 - **Your own schemas.** Drop a JSON Schema file in the data folder and it appears in the list.
