@@ -6,6 +6,12 @@ The engine is the [Tot op het Bot](https://github.com/tanDivina/totophetbot) ske
 
 Features write-up for the Best Kiro Crew App prize: [docs/FEATURES.md](docs/FEATURES.md).
 
+**Demo video (2:58):** https://youtu.be/OoK10rl1yUo (this app is App 5 of 5, from [2:20](https://youtu.be/OoK10rl1yUo?t=140))
+
+![Two WhatsApp numbers side by side on the Interviews page. Only the person can choose.](docs/img/interviews-conflict.jpg)
+
+![The interviewer agent, its MCP server and the Interviews page](docs/img/crew-app.jpg)
+
 ## Why it exists
 
 A chat model that fills in a form will sometimes invent a value, mishear a number, or settle a contradiction on its own. This app does not trust it to do any of that. The agent asks and reads. It cannot write a value itself. Every value goes through MCP tools, where the skeleton checks it in code, and the person alone signs off on the result.
